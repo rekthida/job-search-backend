@@ -7,38 +7,62 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
+        'role_id',
         'name',
         'email',
         'password',
+        'phone',
+        'profile_image',
+        'status',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    // User belongs to one role
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    // User has one job seeker profile
+    public function jobSeekerProfile()
+    {
+        return $this->hasOne(JobSeekerProfile::class);
+    }
+
+    // User has many resumes
+    public function resumes()
+    {
+        return $this->hasMany(Resume::class);
+    }
+
+    // User has many job applications
+    public function applications()
+    {
+        return $this->hasMany(Application::class);
+    }
+
+    // User has many saved jobs
+    public function savedJobs()
+    {
+        return $this->hasMany(SavedJob::class);
+    }
+
+    // Admin can create many jobs
+    public function createdJobs()
+    {
+        return $this->hasMany(Job::class, 'admin_id');
+    }
 }
