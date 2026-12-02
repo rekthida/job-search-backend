@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
-use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -21,11 +20,8 @@ class AuthController extends Controller
             'phone' => 'nullable|string|max:30',
         ]);
 
-        // Automatically assign job_seeker role
-        $role = Role::where('name', 'job_seeker')->firstOrFail();
-
         $user = User::create([
-            'role_id' => $role->id,
+            'role' => 'job_seeker',
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
@@ -39,9 +35,9 @@ class AuthController extends Controller
             'success' => true,
             'message' => 'Registration successful',
             'data' => [
-                'user' => $user->load('role'),
+                'user' => $user,
                 'token' => $token,
-                'role' => $role->name,
+                'role' => $user->role,
             ],
         ], 201);
     }
@@ -54,8 +50,7 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $user = User::with('role')
-            ->where('email', $validated['email'])
+        $user = User::where('email', $validated['email'])
             ->first();
 
         if (
@@ -82,7 +77,7 @@ class AuthController extends Controller
             'data' => [
                 'user' => $user,
                 'token' => $token,
-                'role' => $user->role->name,
+                'role' => $user->role,
             ],
         ]);
     }
@@ -102,7 +97,6 @@ class AuthController extends Controller
     public function me(Request $request)
     {
         $user = $request->user()->load([
-            'role',
             'jobSeekerProfile',
         ]);
 
@@ -130,12 +124,21 @@ class AuthController extends Controller
             'experience_years' => 'sometimes|nullable|integer|min:0',
         ]);
 
-        $user->update([
-            'name' => $validated['name'] ?? $user->name,
-            'phone' => $validated['phone'] ?? $user->phone,
-        ]);
+        $userData = [];
 
-        if ($user->role->name === 'job_seeker') {
+        if (array_key_exists('name', $validated)) {
+            $userData['name'] = $validated['name'];
+        }
+
+        if (array_key_exists('phone', $validated)) {
+            $userData['phone'] = $validated['phone'];
+        }
+
+        if (!empty($userData)) {
+            $user->update($userData);
+        }
+
+        if ($user->role === 'job_seeker') {
             $profileFields = [
                 'address',
                 'date_of_birth',
@@ -163,7 +166,6 @@ class AuthController extends Controller
             'message' => 'Profile updated successfully',
             'data' => [
                 'user' => $user->fresh()->load([
-                    'role',
                     'jobSeekerProfile',
                 ]),
             ],

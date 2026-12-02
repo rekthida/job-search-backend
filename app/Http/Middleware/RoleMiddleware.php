@@ -22,7 +22,7 @@ class RoleMiddleware
             ], 403);
         }
 
-        if (!in_array($user->role->name, $roles)) {
+        if (!in_array($user->role, $roles)) {
             return response()->json([
                 'success' => false,
                 'message' => 'You do not have permission to access this resource.',

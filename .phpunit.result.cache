@@ -1,0 +1,1 @@
+{"version":2,"defects":[],"times":{"Tests\\Feature\\AuthTest::test_user_can_register_and_receive_a_job_seeker_token":1.207,"Tests\\Feature\\AuthTest::test_user_can_login_and_is_rejected_when_inactive":1.603,"Tests\\Feature\\AuthTest::test_authenticated_job_seeker_can_clear_profile_fields":0.032}}
