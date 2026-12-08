@@ -43,7 +43,10 @@ class SavedJobController extends Controller
     public function index(Request $request)
     {
         $savedJobs = SavedJob::where('user_id', $request->user()->id)
-            ->with('job')
+            ->with([
+                'job.company',
+                'job.category'
+            ])
             ->latest()
             ->paginate(10);
 
@@ -52,7 +55,6 @@ class SavedJobController extends Controller
             'data' => $savedJobs,
         ]);
     }
-
     // 3. View saved job details
     public function show(Request $request, $id)
     {
@@ -82,13 +84,14 @@ class SavedJobController extends Controller
     // 5. Check whether a job is saved
     public function check(Request $request, $jobId)
     {
-        $isSaved = SavedJob::where('user_id', $request->user()->id)
+        $savedJob = SavedJob::where('user_id', $request->user()->id)
             ->where('job_id', $jobId)
-            ->exists();
+            ->first();
 
         return response()->json([
             'job_id' => (int) $jobId,
-            'is_saved' => $isSaved,
+            'is_saved' => $savedJob !== null,
+            'saved_job_id' => $savedJob?->id,
         ]);
     }
 

@@ -4,12 +4,21 @@ namespace App\Http\Controllers\API;
 
 use App\Http\Controllers\Controller;
 use App\Models\Job;
-use Illuminate\Http\Request;class JobController extends Controller
+use Illuminate\Http\Request;
+
+class JobController extends Controller
 {
     // 1. Get all jobs
-    public function index()
+
+    public function index(Request $request)
     {
         $jobs = Job::with(['company', 'category'])
+            ->where('status', 'published')
+
+            ->when($request->category_id, function ($query, $categoryId) {
+                $query->where('category_id', $categoryId);
+            })
+
             ->latest()
             ->paginate(10);
 
@@ -19,6 +28,7 @@ use Illuminate\Http\Request;class JobController extends Controller
             'data' => $jobs
         ], 200);
     }
+
 
     // 2. Get job by ID
     public function show($id)
