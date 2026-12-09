@@ -100,8 +100,11 @@ class SavedJobController extends Controller
     {
         $savedJobs = SavedJob::with([
             'user',
-            'job'
-        ])->latest()->paginate(15);
+            'job.company',
+            'job.category'
+        ])
+            ->latest()
+            ->paginate(15);
 
         return response()->json([
             'message' => 'All saved jobs retrieved successfully.',
@@ -114,7 +117,8 @@ class SavedJobController extends Controller
     {
         $savedJob = SavedJob::with([
             'user',
-            'job'
+            'job.company',
+            'job.category'
         ])->findOrFail($id);
 
         return response()->json([

@@ -22,7 +22,33 @@ class ApplicationController extends Controller
         $user = $request->user();
 
         // Check whether job is available
+        // Check whether job exists
         $job = Job::findOrFail($validated['job_id']);
+
+        // Check whether job is published
+        if ($job->status !== 'published') {
+            return response()->json([
+                'message' => 'This job is no longer accepting applications.'
+            ], 422);
+        }
+
+        // Check application deadline
+        if ($job->deadline && now()->startOfDay()->gt($job->deadline)) {
+            return response()->json([
+                'message' => 'The application deadline has passed.'
+            ], 422);
+        }
+
+        // Check duplicate application
+        $existing = Application::where('user_id', $user->id)
+            ->where('job_id', $job->id)
+            ->exists();
+
+        if ($existing) {
+            return response()->json([
+                'message' => 'You have already applied for this job.'
+            ], 409);
+        }
 
         // Check duplicate application
         $existing = Application::where('user_id', $user->id)

@@ -12,13 +12,17 @@ class JobController extends Controller
 
     public function index(Request $request)
     {
-        $jobs = Job::with(['company', 'category'])
-            ->where('status', 'published')
+        $query = Job::with(['company', 'category']);
 
+        // Only show published jobs to non-admin users
+        if (auth()->user()?->role !== 'admin') {
+            $query->where('status', 'published');
+        }
+
+        $jobs = $query
             ->when($request->category_id, function ($query, $categoryId) {
                 $query->where('category_id', $categoryId);
             })
-
             ->latest()
             ->paginate(10);
 

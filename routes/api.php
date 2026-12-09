@@ -75,6 +75,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('companies', CompanyController::class);
 
         // Job Management
+        Route::get('/jobs', [JobController::class, 'index']);
+        Route::get('/jobs/{id}', [JobController::class, 'show']);
         Route::post('/jobs', [JobController::class, 'store'])->name('jobs.store');
         Route::put('/jobs/{id}', [JobController::class, 'update'])->name('jobs.update');
         Route::delete('/jobs/{id}', [JobController::class, 'destroy'])->name('jobs.destroy');
@@ -90,18 +92,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/resumes/{id}', [ResumeController::class, 'adminDestroy'])->name('resumes.destroy');
 
         // Application Management
-        Route::get('/applications', [
-            ApplicationController::class,
-            'adminIndex'
-        ])->name('applications.index');
+        Route::get('/applications', [ApplicationController::class,'adminIndex'])->name('applications.index');
         Route::get('/applications/{id}', [ApplicationController::class, 'adminShow'])->name('applications.show');
         Route::patch('/applications/{id}/status', [ApplicationController::class, 'updateStatus'])->name('applications.update-status');
 
         // Saved Jobs Management
-        Route::get('/saved-jobs', [
-            SavedJobController::class,
-            'adminIndex'
-        ])->name('saved-jobs.index');
+        Route::get('/saved-jobs', [SavedJobController::class,'adminIndex'])->name('saved-jobs.index');
         Route::get('/saved-jobs/{id}', [SavedJobController::class, 'adminShow'])->name('saved-jobs.show');
     });
 });

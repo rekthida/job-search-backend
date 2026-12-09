@@ -109,13 +109,17 @@ class AuthController extends Controller
     }
 
     // UPDATE PROFILE
+
     public function updateProfile(Request $request)
     {
         $user = $request->user();
 
+        // Validate common fields
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:255',
             'phone' => 'sometimes|nullable|string|max:30',
+
+            // Job seeker fields
             'address' => 'sometimes|nullable|string|max:255',
             'date_of_birth' => 'sometimes|nullable|date',
             'gender' => 'sometimes|nullable|string|max:20',
@@ -124,21 +128,19 @@ class AuthController extends Controller
             'experience_years' => 'sometimes|nullable|integer|min:0',
         ]);
 
-        $userData = [];
-
-        if (array_key_exists('name', $validated)) {
-            $userData['name'] = $validated['name'];
-        }
-
-        if (array_key_exists('phone', $validated)) {
-            $userData['phone'] = $validated['phone'];
-        }
+        // 1. Update common user information
+        $userData = array_intersect_key(
+            $validated,
+            array_flip(['name', 'phone'])
+        );
 
         if (!empty($userData)) {
             $user->update($userData);
         }
 
+        // 2. Update Job Seeker Profile
         if ($user->role === 'job_seeker') {
+
             $profileFields = [
                 'address',
                 'date_of_birth',
@@ -161,13 +163,18 @@ class AuthController extends Controller
             }
         }
 
+        // 3. Return updated user
+        $user = $user->fresh();
+
+        if ($user->role === 'job_seeker') {
+            $user->load('jobSeekerProfile');
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Profile updated successfully',
             'data' => [
-                'user' => $user->fresh()->load([
-                    'jobSeekerProfile',
-                ]),
+                'user' => $user,
             ],
         ]);
     }
