@@ -1,6 +1,7 @@
 
 <?php
 
+use App\Http\Controllers\API\AdminDashboardController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\API\AuthController;
@@ -68,6 +69,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
 
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
         // Category Management
         Route::apiResource('categories', CategoryController::class);
 
@@ -92,12 +95,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/resumes/{id}', [ResumeController::class, 'adminDestroy'])->name('resumes.destroy');
 
         // Application Management
-        Route::get('/applications', [ApplicationController::class,'adminIndex'])->name('applications.index');
+        Route::get('/applications', [ApplicationController::class, 'adminIndex'])->name('applications.index');
         Route::get('/applications/{id}', [ApplicationController::class, 'adminShow'])->name('applications.show');
         Route::patch('/applications/{id}/status', [ApplicationController::class, 'updateStatus'])->name('applications.update-status');
 
         // Saved Jobs Management
-        Route::get('/saved-jobs', [SavedJobController::class,'adminIndex'])->name('saved-jobs.index');
+        Route::get('/saved-jobs', [SavedJobController::class, 'adminIndex'])->name('saved-jobs.index');
         Route::get('/saved-jobs/{id}', [SavedJobController::class, 'adminShow'])->name('saved-jobs.show');
     });
 });
